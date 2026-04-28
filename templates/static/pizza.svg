@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" r="45" fill="#FBC02D"/>
+<circle cx="50" cy="50" r="40" fill="#FFD54F"/>
+<path d="m50 50v-45a45 45 0 0 1 45 45z" fill="#FBC02D"/>
+<path d="m50 50v-40a40 40 0 0 1 40 40z" fill="#FFD54F"/>
+<circle cx="70" cy="30" r="4" fill="#D84315"/>
+<circle cx="30" cy="70" r="4" fill="#D84315"/>
+<circle cx="70" cy="70" r="4" fill="#D84315"/>
+<circle cx="30" cy="30" r="4" fill="#D84315"/>
+<circle cx="50" cy="50" r="4" fill="#D84315"/>
+</svg>
