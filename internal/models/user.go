@@ -17,6 +17,7 @@ type UserModel struct {
 	DB *gorm.DB
 }
 
+// Two-step autentifikacija: prvo se pronalazi korisnik po korisničkom imenu, zatim se šifra provjerava u odnosu na bcrypt hash. U oba slučaja vraća se generička greška "neispravni podaci za prijavu" kako se ne bi otkrilo postoji li korisničko ime.
 func (u *UserModel) AuthenticateUser(username, password string) (*User, error) {
 	var user User
 
@@ -35,6 +36,7 @@ func (u *UserModel) AuthenticateUser(username, password string) (*User, error) {
 	return &user, nil
 }
 
+// Koristi ga auth middleware na svakom zaštićenom zahtjevu kako bi potvrdio da korisnik i dalje postoji u bazi podataka.
 func (u *UserModel) GetUserByID(id string) (*User, error) {
 	var user User
 

@@ -8,20 +8,22 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Podaci koji se prosljeđuju HTML templates.
 type LoginData struct {
 	Error string
 }
-
 type AdminDashboardData struct {
 	Orders   []models.Order
 	Statuses []string
 	Username string
 }
 
+// Prikazuje formu za prijavu s praznom porukom o grešci.
 func (h *Handler) HandleLoginGet(c *gin.Context) {
 	c.HTML(http.StatusOK, "login.tmpl", LoginData{})
 }
 
+// Veže i validira formu, autentificira korisnika, zatim sprema korisnički ID i korisničko ime u sesiju prije preusmjeravanja na dashboard.
 func (h *Handler) HandleLoginPost(c *gin.Context) {
 	var form struct {
 		Username string `form:"username" binding:"required,min=3,max=50"`
@@ -42,10 +44,10 @@ func (h *Handler) HandleLoginPost(c *gin.Context) {
 
 	SetSessionValue(c, "userID", fmt.Sprintf("%v", user.ID))
 	SetSessionValue(c, "username", user.Username)
-
 	c.Redirect(http.StatusSeeOther, "/admin")
 }
 
+// Briše sve podatke iz sesije i vraća korisnika na stranicu za prijavu.
 func (h *Handler) HandleLogout(c *gin.Context) {
 	if err := ClearSession(c); err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
@@ -55,6 +57,7 @@ func (h *Handler) HandleLogout(c *gin.Context) {
 	c.Redirect(http.StatusSeeOther, "/login")
 }
 
+// Dohvaća sve narudžbe, prvo najnovije, i prikazuje dashboard.
 func (h *Handler) ServeAdminDashboard(c *gin.Context) {
 	orders, err := h.orders.GetAllOrders()
 
@@ -72,6 +75,7 @@ func (h *Handler) ServeAdminDashboard(c *gin.Context) {
 	})
 }
 
+// Ažurira status narudžbe u bazi podataka, zatim šalje SSE notifikaciju svim korisnicima koji trenutno prate tu narudžbu.
 func (h *Handler) HandleOrderPut(c *gin.Context) {
 	orderID := c.Param("id")
 	newStatus := c.PostForm("status")
@@ -82,10 +86,10 @@ func (h *Handler) HandleOrderPut(c *gin.Context) {
 	}
 
 	h.notificationManager.Notify("order:"+orderID, "order_updated")
-
 	c.Redirect(http.StatusSeeOther, "/admin")
 }
 
+// Briše narudžbu i njezine stavke, zatim preusmjerava nazad na dashboard.
 func (h *Handler) HandleOrderDelete(c *gin.Context) {
 	orderID := c.Param("id")
 

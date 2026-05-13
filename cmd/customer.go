@@ -28,6 +28,7 @@ type OrderRequest struct {
 	Instructions []string `form:"instructions" binding:"max=200"`
 }
 
+// Prikazuje formu za narudžbu, prosljeđujući vrste i veličine pizza u template.
 func (h *Handler) ServeNewOrderForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "order.tmpl", OrderFormData{
 		PizzaTypes: models.PizzaTypes,
@@ -35,6 +36,7 @@ func (h *Handler) ServeNewOrderForm(c *gin.Context) {
 	})
 }
 
+// Veže i validira formu, spaja slice-ove u OrderItem strukture, sprema narudžbu, obavještava admin dashboard putem SSE-a, zatim preusmjerava korisnika na stranicu za praćenje narudžbe.
 func (h *Handler) HandleNewOrderPost(c *gin.Context) {
 	var form OrderRequest
 
@@ -68,12 +70,11 @@ func (h *Handler) HandleNewOrderPost(c *gin.Context) {
 	}
 
 	slog.Info("Order created", "orderId", order.ID, "customer", order.CustomerName)
-
 	h.notificationManager.Notify("admin:new_orders", "new_order")
-
 	c.Redirect(http.StatusSeeOther, "/customer/"+order.ID)
 }
 
+// Dohvaća narudžbu po ID-u i učitava template za korisnika koja prikazuje status narudžbe.
 func (h *Handler) serveCustomer(c *gin.Context) {
 	orderID := c.Param("id")
 

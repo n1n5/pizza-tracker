@@ -7,12 +7,14 @@ import (
 	"gorm.io/gorm"
 )
 
+// Kontejner koji sadrži GORM konekciju te dvije modelne strukture. Prosljeđuje se kroz aplikaciju kao jedinstveni izvor za bazu podataka.
 type DBModel struct {
 	Order OrderModel
 	User  UserModel
 	DB    *gorm.DB
 }
 
+// Otvara konekciju, a zatim poziva AutoMigrate koji stvara ili ažurira tabele i vraća potpuno povezani DBModel.
 func InitDB(dataSourceName string) (*DBModel, error) {
 	db, err := gorm.Open(sqlite.Open(dataSourceName), &gorm.Config{})
 

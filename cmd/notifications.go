@@ -13,6 +13,7 @@ func NewNotificationManager() *NotificationManager {
 	}
 }
 
+// Registruje novi channel. Stvara mapu ako je ovo prvi klijent za taj ključ.
 func (n *NotificationManager) AddClient(key string, client chan string) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
@@ -24,6 +25,7 @@ func (n *NotificationManager) AddClient(key string, client chan string) {
 	n.clients[key][client] = true
 }
 
+// Uklanja channel iz mape i zatvara ga. Ovo uzrokuje da streamSSE vrati false i time završi HTTP response.
 func (n *NotificationManager) RemoveClient(key string, client chan string) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
@@ -38,6 +40,7 @@ func (n *NotificationManager) RemoveClient(key string, client chan string) {
 	close(client)
 }
 
+// Šalje poruku svim channels pod zadanim ključem. Spori ili popunjeni se preskaču, umjesto da se blokira cijeli sistem.
 func (n *NotificationManager) Notify(key, message string) {
 	n.mu.RLock()
 	defer n.mu.RUnlock()

@@ -26,7 +26,6 @@ type Order struct {
 	Items        []OrderItem `gorm:"foreignKey:OrderID" json:"pizzas"`
 	CreatedAt    time.Time   `json:"createdAt"`
 }
-
 type OrderItem struct {
 	ID           string `gorm:"primaryKey;size14" json:"id"`
 	OrderID      string `gorm:"index;size:14;not null" json:"orderId"`
@@ -35,6 +34,7 @@ type OrderItem struct {
 	Instructions string `json:"instructions"`
 }
 
+// GORM hookovi koji automatski generiraju kratki ID.
 func (o *Order) BeforeCreate(tx *gorm.DB) error {
 	if o.ID == "" {
 		o.ID = shortid.MustGenerate()
@@ -42,7 +42,6 @@ func (o *Order) BeforeCreate(tx *gorm.DB) error {
 
 	return nil
 }
-
 func (oi *OrderItem) BeforeCreate(tx *gorm.DB) error {
 	if oi.ID == "" {
 		oi.ID = shortid.MustGenerate()
@@ -51,28 +50,25 @@ func (oi *OrderItem) BeforeCreate(tx *gorm.DB) error {
 	return nil
 }
 
+// Standardni CRUD. GetOrder i GetAllOrders koriste Preload("Items") kako bi dohvatili povezane pizze u istom upitu. DeleteOrder koristi Select("Items") kako bi kaskadno obrisao stavke narudžbe.
 func (o *OrderModel) CreateOrder(order *Order) error {
 	return o.DB.Create(order).Error
 }
-
 func (o *OrderModel) GetOrder(id string) (*Order, error) {
 	var order Order
 	err := o.DB.Preload("Items").First(&order, "id = ?", id).Error
 
 	return &order, err
 }
-
 func (o *OrderModel) GetAllOrders() ([]Order, error) {
 	var orders []Order
 	err := o.DB.Preload("Items").Order("created_at desc").Find(&orders).Error
 
 	return orders, err
 }
-
 func (o *OrderModel) UpdateOrderStatus(id string, status string) error {
 	return o.DB.Model(&Order{}).Where("id = ?", id).Update("status", status).Error
 }
-
 func (o *OrderModel) DeleteOrder(id string) error {
 	return o.DB.Select("Items").Delete(&Order{ID: id}).Error
 }

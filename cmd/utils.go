@@ -17,6 +17,7 @@ type Config struct {
 	SessionSecretKey string
 }
 
+// Čita iz env uz default podešavanja.
 func loadConfig() Config {
 	return Config{
 		Port:             getEnv("PORT", "8080"),
@@ -24,7 +25,6 @@ func loadConfig() Config {
 		SessionSecretKey: getEnv("SESSION_SECRET_KEY", "pizza-order-secret-key"),
 	}
 }
-
 func getEnv(key, defaultValue string) string {
 	if value := os.Getenv(key); value != "" {
 		return value
@@ -33,6 +33,7 @@ func getEnv(key, defaultValue string) string {
 	return defaultValue
 }
 
+// Učitava sve templates i registruje dvije pomoćne funkcije dostupne unutar samih templates.
 func loadTemplates(router *gin.Engine) error {
 	functions := template.FuncMap{
 		"add": func(a, b int) int { return a + b },
@@ -53,6 +54,7 @@ func loadTemplates(router *gin.Engine) error {
 	return nil
 }
 
+// Stvara GORM sesije koje se pohranjuju u bazi podataka sa sigurnosnim postavkama. HttpOnly sprečava pristup iz JavaScripta, Secure zahtijeva HTTPS, a SameSite: 3 označava Strict način.
 func setupSessionStore(db *gorm.DB, secretKey []byte) sessions.Store {
 	store := gormsessions.NewStore(db, true, secretKey)
 	store.Options(sessions.Options{
@@ -66,12 +68,12 @@ func setupSessionStore(db *gorm.DB, secretKey []byte) sessions.Store {
 	return store
 }
 
+// Wrappers koji se koriste kako bi se izbjeglo ponavljanje sesija.
 func SetSessionValue(c *gin.Context, key string, value any) error {
 	sessions := sessions.Default(c)
 	sessions.Set(key, value)
 	return sessions.Save()
 }
-
 func GetSessionString(c *gin.Context, key string) string {
 	session := sessions.Default(c)
 	val := session.Get(key)
@@ -82,7 +84,6 @@ func GetSessionString(c *gin.Context, key string) string {
 	str, _ := val.(string)
 	return str
 }
-
 func ClearSession(c *gin.Context) error {
 	sessions := sessions.Default(c)
 	sessions.Clear()
